@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Жер қазғандар | 3D экспедиция</title>
+<meta name="claude:search" content="Сәкен Сейфуллиннің «Жер қазғандар» шығармасы бойынша қазақ тіліндегі 3D әдеби викторина. Three.js: шахта мен вагонетка, паровоз, түнгі лагерь, топырақ қабаттары, әділет таразысы. Он кезең, кеңес, нәтиже талдауы.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Oswald:wght@500;700&family=Lora:ital,wght@1,500&display=swap">
+<style>
+:root{color-scheme:dark;--g:#d6a75c;--g2:#f2ce8c;--p:#e8dfcf;--m:#a3adae;--ok:#73b69b;--no:#e0896c}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(#26302c,#080a0c);color:var(--p);font:16px/1.6 Manrope,Arial,sans-serif;min-height:100vh}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;transition:opacity .6s}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--g2);outline-offset:3px}
+h1,h2,h3{font-family:Oswald,'Arial Narrow',Impact,sans-serif;font-weight:700;margin:0;line-height:1.1;letter-spacing:.01em}
+.screen{display:none;position:relative;z-index:1;max-width:1180px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) clamp(14px,4vw,50px) 50px}
+.screen.on{display:block}
+.glass{background:#0a1012c4;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff22;border-radius:10px;padding:clamp(16px,3vw,30px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--m);margin-bottom:6vh}
+.top b{color:var(--g2)}
+.btn{border:1px solid #f0c77c66;background:linear-gradient(135deg,#f6d79b,#bd8743);color:#17130d;font-weight:800;padding:13px 22px;border-radius:7px;box-shadow:0 5px 0 #6f4d2c,0 12px 24px #0007;transition:transform .15s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #6f4d2c}
+.btn.gh{background:#0e1517cc;color:var(--p);border-color:#ffffff33;box-shadow:none}.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.hero{max-width:560px}
+h1{font-size:clamp(46px,9vw,104px);letter-spacing:.01em;text-transform:uppercase;line-height:.95;margin:8px 0 14px}h1 span{display:block;color:var(--g);text-shadow:0 0 40px #d6a75c55}
+.lead{color:#cdcdc3;line-height:1.8;margin:0 0 18px}
+.cr{border-left:3px solid var(--g);padding:6px 14px;margin:0 0 22px;font-size:14px;background:#ffffff08}
+.best{margin-top:14px;color:var(--g2);font-size:14px;min-height:22px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.cards h3{font-size:21px;margin-bottom:6px}.cards p{margin:0;font-size:14px;color:#b4bfbd}
+.bar{display:flex;align-items:center;gap:10px}.prog{width:120px;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .5s}
+.panel{max-width:600px}
+.panel h2{font-size:clamp(28px,4.5vw,40px)}.panel small{color:var(--g2);font-weight:600}
+.panel p{color:#c3ccc9;font-size:15px;margin:10px 0 0}
+.q{margin:18px 0 10px;color:var(--g2);font-weight:800}
+.ans{display:grid;gap:9px}
+.a{text-align:left;padding:13px 15px;background:#ffffff0d;border:1px solid #ffffff2b;border-radius:6px;transition:.15s}
+.a:hover:not(:disabled){border-color:var(--g);background:#d6a75c1f;transform:translateX(4px)}
+.a.good{border-color:var(--ok);background:#73b69b26}.a.bad{border-color:var(--no);background:#e0896c26}.a.gone{opacity:.28;text-decoration:line-through}
+.fb{margin-top:14px;padding:12px 14px;background:#ffffff10;border-left:3px solid var(--g);font-size:14px}.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--no)}.fb ol{margin:6px 0 0;padding-left:20px}
+.seq{display:grid;gap:8px}.sr{display:flex;align-items:center;gap:8px;padding:9px 11px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:6px;font-size:14px}.sr span{flex:1}.sr.good{border-color:var(--ok)}.sr.bad{border-color:var(--no)}
+.mv{width:36px;height:36px;background:#263234;border:1px solid #ffffff30;border-radius:6px}.mv:disabled{opacity:.3;cursor:not-allowed}
+.acts{margin-top:15px;display:flex;gap:10px;flex-wrap:wrap}
+.end{max-width:620px;text-align:center}.score{font:700 clamp(60px,13vw,104px) Oswald,Impact,sans-serif;color:var(--g2);line-height:1;text-shadow:0 0 40px #d6a75c66}
+.rev{display:grid;gap:7px;margin:18px 0;text-align:left}.rv{display:flex;justify-content:space-between;padding:10px 13px;background:#ffffff0d;border-radius:6px;font-size:14px}.rv.good b{color:var(--ok)}.rv.bad b{color:var(--no)}
+.src{margin-top:22px;font-size:13px;line-height:1.9;text-align:left;color:#97a3a1}.src a{color:#8cc4bd}
+.toast{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;background:#1d2928;border:1px solid #d6a75c88;padding:10px 18px;border-radius:7px;font-size:14px;z-index:9;transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.cards{grid-template-columns:1fr}#game .panel{margin-top:24vh}.top{margin-bottom:3vh}.hero{margin-top:8vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.btn{font:700 15px Oswald,'Arial Narrow',sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.bar span{display:inline-block}#stk{color:var(--g2);font-weight:800}
+.q{font:500 22px/1.35 Oswald,'Arial Narrow',sans-serif;letter-spacing:.02em}
+.panel p.hook{font:italic 500 17px/1.7 Lora,Georgia,serif;color:#f3dfb2;border-left:3px solid var(--g);padding-left:14px;margin:14px 0 0}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#vg{--x:50%;--y:50%;position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0}
+#vg.ok{background:radial-gradient(circle at var(--x) var(--y),#fff3c4f0,#f2ce8c80 22%,transparent 62%);animation:vgo .9s ease-out}
+#vg.no{background:radial-gradient(ellipse at center,transparent 28%,#ff1a0099 100%);animation:vgn 1.3s ease-out}
+@keyframes vgo{from{opacity:1}to{opacity:0}}@keyframes vgn{0%{opacity:1}18%{opacity:.35}34%{opacity:1}100%{opacity:0}}
+#big{position:fixed;left:50%;top:36%;z-index:7;pointer-events:none;opacity:0;white-space:nowrap;font:700 clamp(46px,13vw,150px)/1 Oswald,Impact,sans-serif;transform:translate(-50%,-50%)}
+#big.ok{color:#ffe9ae;text-shadow:0 0 28px #f2a93c,0 0 90px #d6a75c;animation:pop 1.5s cubic-bezier(.2,1.3,.3,1)}
+#big.no{color:#ff7e5f;text-shadow:0 0 24px #ff2a00,0 0 70px #7a0900;animation:slam 1.4s cubic-bezier(.2,1.5,.3,1)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-10deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(3deg)}38%{transform:translate(-50%,-50%) scale(1) rotate(0)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-85%) scale(1.15)}}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}26%{transform:translate(-46%,-53%)}34%{transform:translate(-54%,-48%)}42%{transform:translate(-50%,-50%)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-38%) scale(.94)}}
+.shake{animation:shk .6s}@keyframes shk{20%,60%{transform:translateX(-11px)}40%,80%{transform:translateX(11px)}}
+.a.good.hit{animation:hit .8s}.a.bad.hit{animation:shk .5s}
+@keyframes hit{25%{transform:scale(1.07);box-shadow:0 0 44px 6px #73b69b99}}
+.sr.good{animation:hit .7s both}.sr.bad{animation:shk .5s both}
+</style></head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="vg"></div><div id="big" aria-hidden="true"></div>
+<section id="home" class="screen on">
+ <div class="top"><b>Әдеби экспедиция №01</b><span>Қазақ әдебиеті</span></div>
+ <div class="hero glass">
+  <b style="color:var(--g2)">Сәкен Сейфуллин · 3D зерттеу</b>
+  <h1>Жер <span>қазғандар</span></h1>
+  <p class="lead">Шахта ішіндегі қараңғылық. Темір жол құрылысындағы ауыр еңбек. Жұмысшылардың тағдыры. Бұл жолы сен жай оқырман емессің — сен зерттеушісің.</p>
+  <div class="cr"><b>Орындаған: Каримов Арсен</b><br>БҚ2605 тобының студенті<br>Astana IT University колледжі</div>
+  <div class="row"><button class="btn" data-go="start">Экспедицияны бастау</button><button class="btn gh" data-go="about">Жоба туралы</button></div>
+  <div class="best" id="best"></div>
+ </div>
+ <div class="cards">
+  <div class="glass"><h3>Құрылыс алаңы</h3><p>Темір жол құрылысы мен жұмысшылар өмірін зертте.</p></div>
+  <div class="glass"><h3>Жұмысшылар</h3><p>Кейіпкерлердің әңгімесі арқылы адам тағдырын таны.</p></div>
+  <div class="glass"><h3>Шахта</h3><p>Әзімханның естелігі мен ауыр еңбекті талда.</p></div>
+ </div>
+</section>
+<section id="about" class="screen">
+ <div class="top"><b>Жоба туралы</b><button class="btn gh" data-go="home">← Басты бет</button></div>
+ <div class="glass" style="max-width:640px"><h2>Қалай ойнаймын?</h2>
+  <p class="lead" style="margin-top:12px">Он кезеңнен өтесің: орта, автор, кейіпкерлер, шахта, композиция, идея. Дұрыс жауап — 10 ұпай. Кеңес бір қате жауапты өшіреді, бірақ 3 ұпай азайтады. Жауап нұсқалары әр ойында араласады.</p>
+  <p class="lead">Жауапты тінтуірмен, түртіп немесе 1, 2, 3 пернелерімен таңда. Келесі кезеңге — Enter. Сахнаны тінтуірмен қозғап айналдыруға болады. 3D көріністер — көркем иллюстрация, тарихи фото емес.</p></div>
+</section>
+<section id="game" class="screen">
+ <div class="top"><b>Экспедиция журналы</b><div class="bar"><span id="step"></span><div class="prog"><i id="pb"></i></div><span id="pts"></span><span id="stk"></span><button class="btn gh" data-a="snd" id="snd" style="padding:7px 12px;box-shadow:none">Дыбыс: қосулы</button><button class="btn gh" data-go="home" style="padding:7px 12px;box-shadow:none">Мәзір</button></div></div>
+ <div class="glass panel" id="panel"></div>
+</section>
+<section id="end" class="screen">
+ <div class="top"><b>Экспедиция аяқталды</b><button class="btn gh" data-go="home">← Басты бет</button></div>
+ <div class="glass end">
+  <b style="color:var(--g2)">Сенің нәтижең</b><div class="score" id="sc"></div><h2 id="et"></h2>
+  <p class="lead" id="ex" style="margin:10px 0 0"></p><div class="rev" id="rev"></div>
+  <div class="row" style="justify-content:center"><button class="btn" data-go="start">Қайта ойнау</button><button class="btn gh" data-go="home">Басты бет</button></div>
+  <div class="src"><b>Пайдаланылған интернет материалдары:</b><br>
+  <a href="https://bilim-all.kz/article/18486" target="_blank" rel="noopener">Bilim-all.kz — «Жер қазғандар» мәтіні</a><br>
+  <a href="https://kitap.kz/books/zher-kazgandar-sejfullin" target="_blank" rel="noopener">Kitap.kz — шығармаға қатысты материал</a><br>
+  <a href="https://stud.kz/sabak-zhospary/id/17314" target="_blank" rel="noopener">Stud.kz — оқу материалы</a></div>
+ </div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let setMode=()=>{},fx3=()=>{};
+/* ---------- 3D ---------- */
+function init3D(){
+ const cv=$('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,200),bg=new THREE.Color(0x0b0f10);
+ sc.background=bg;sc.fog=new THREE.Fog(bg,8,45);
+ const key=new THREE.DirectionalLight(0xffe2b0,.7),amb=new THREE.AmbientLight(0x8899aa,.55),pl=new THREE.PointLight(0xffa24a,2,30);
+ key.position.set(4,8,5);sc.add(key,amb,pl);
+ const M=(c,r=.8,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.25,emissive:e}),
+ B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h,s=18)=>new THREE.CylinderGeometry(a,b,h,s),Sp=r=>new THREE.SphereGeometry(r,16,12),
+ me=(g,m,x,y,z,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o},
+ grp=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},
+ pts=(n,fn,size,col,op)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++)fn(a,i*3,i);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const o=new THREE.Points(g,new THREE.PointsMaterial({size,color:col,transparent:true,opacity:op,depthWrite:false}));return o},
+ rnd=()=>Math.random();
+ const wood=M(0x6b4a2b),iron=M(0x5b6163,.45),rock=M(0x2b302f,1),gold=M(0xd6a75c,.35,0x3a2400);
+ const G=[0,1,2,3,4].map(()=>{const g=new THREE.Group();sc.add(g);return g});
+ /* 0 шахта */
+ const mv=grp(0,0,0,G[0]);
+ for(let i=0;i<16;i++){const z=-i*4;me(B(.35,3.4,.35),wood,-2.2,1.7,z,mv);me(B(.35,3.4,.35),wood,2.2,1.7,z,mv);me(B(5.2,.35,.45),wood,0,3.5,z,mv);if(i%2)me(Sp(.13),M(0xffcc66,.3,0xffaa33),-2,2.7,z,mv)}
+ for(let i=0;i<64;i++)me(B(2.2,.12,.3),wood,0,.06,-i,mv);
+ me(B(.12,.12,90),iron,-.55,.17,-40,G[0]);me(B(.12,.12,90),iron,.55,.17,-40,G[0]);
+ me(B(1,7,100),rock,-3.3,3,-40,G[0]);me(B(1,7,100),rock,3.3,3,-40,G[0]);me(B(8,1,100),rock,0,4.4,-40,G[0]);me(B(8,.2,100),M(0x3a3128,1),0,-.05,-40,G[0]);
+ const cart=grp(0,.2,-5.5,G[0]),wh0=[];
+ me(B(1.5,.7,2.2),M(0x7a3f2a,.6),0,.6,0,cart);me(B(1.7,.12,2.4),iron,0,.98,0,cart);
+ for(let i=0;i<7;i++){const o=me(new THREE.DodecahedronGeometry(.26),gold,(rnd()-.5)*1,1.05,(rnd()-.5)*1.6,cart);o.rotation.set(rnd()*3,rnd()*3,0)}
+ for(const sx of[-.8,.8])for(const sz of[-.7,.7]){const p=grp(sx,.3,sz,cart),w=me(Cy(.3,.3,.14),iron,0,0,0,p);w.rotation.z=Math.PI/2;wh0.push(p)}
+ const dust=pts(260,(a,i)=>{a[i]=(rnd()-.5)*6;a[i+1]=rnd()*4;a[i+2]=-rnd()*30+4},.06,0xe8c88a,.7);G[0].add(dust);
+ /* 1 паровоз */
+ const g1=G[1],sl=grp(0,0,0,g1),po=grp(0,0,0,g1),wh1=[];
+ me(new THREE.PlaneGeometry(300,300),M(0x2a3628,1),0,0,0,g1).rotation.x=-Math.PI/2;
+ me(B(120,.3,4),M(0x4a4238,1),0,.15,0,g1);me(B(120,.12,.12),iron,0,.4,-.75,g1);me(B(120,.12,.12),iron,0,.4,.75,g1);
+ for(let i=-50;i<50;i++)me(B(.3,.14,2.3),wood,i,.35,0,sl);
+ for(let i=-6;i<6;i++){me(Cy(.07,.09,5.5,8),wood,i*10,2.7,-3.2,po);me(B(.08,.08,1.6),wood,i*10,5,-3.2,po)}
+ for(let i=0;i<9;i++){const h=8+rnd()*10,o=me(new THREE.ConeGeometry(h*.8,h,5),M(0x2b3446,1),-60+i*15+rnd()*6,h/2,-50-rnd()*10,g1)}
+ const lo=grp(0,0,0,g1);
+ me(Cy(.85,.85,3.4,24),M(0x1b2225,.4),.6,1.7,0,lo).rotation.z=Math.PI/2;
+ me(Cy(.22,.34,1,12),M(0x15191b,.5),1.8,2.9,0,lo);me(Cy(.45,.22,.25,12),M(0x15191b,.5),1.8,3.5,0,lo);
+ me(B(1.6,2,1.9),M(0x7a3326,.6),-1.4,2.1,0,lo);me(B(2,.14,2.3),M(0x1b2225,.5),-1.4,3.2,0,lo);
+ me(Sp(.24),M(0xfff0b0,.3,0xffd070),2.35,1.9,0,lo);me(B(3.8,.3,1.5),M(0x2a2f31),0.4,.75,0,lo);
+ for(const z of[-1.05,1.05])for(const x of[-1.4,.1,1.6]){const p=grp(x,.6,z,lo),w=me(Cy(.6,.6,.16,24),M(0x2d3335,.4),0,0,0,p);w.rotation.x=Math.PI/2;me(B(.9,.1,.06),gold,0,0,z>0?.1:-.1,p);wh1.push(p)}
+ const smoke=pts(45,()=>{},.9,0xd5d5d5,.3);g1.add(smoke);
+ /* 2 лагерь */
+ const g2=G[2];me(new THREE.PlaneGeometry(200,200),M(0x1b221d,1),0,0,0,g2).rotation.x=-Math.PI/2;
+ me(B(9,.5,2.6),M(0x0c0d0d,1),0,-.2,-1.4,g2);
+ for(let i=0;i<6;i++)me(new THREE.ConeGeometry(.9+rnd(),.8+rnd()*.6,7),M(0x3a2f24,1),-6+i*2.4,.3,-3.6,g2);
+ const stars=pts(350,(a,i)=>{const r=60,u=rnd()*6.28,v=rnd()*1.3;a[i]=Math.cos(u)*Math.sin(v)*r;a[i+1]=Math.cos(v)*r*.8+5;a[i+2]=-Math.abs(Math.sin(u)*Math.sin(v)*r)-5},.5,0xffffff,.9);stars.material.fog=false;g2.add(stars);
+ const arms=[],skin=M(0xc9a27a,.7);
+ [[-3,0xa06a3a],[0,0x4f6a5a],[3,0x6a4a6a]].forEach(([x,c],k)=>{const w=grp(x,0,-.4,g2);me(Cy(.3,.38,1.2),M(c,.9),0,1.1,0,w);me(Sp(.23),skin,0,1.95,0,w);me(Cy(.27,.27,.12),M(0x2b2420),0,2.2,0,w);me(B(.18,.8,.2),M(0x2b2e33),-.14,.4,0,w);me(B(.18,.8,.2),M(0x2b2e33),.14,.4,0,w);
+  const a=grp(.34,1.55,.05,w);me(Cy(.08,.08,.8,8),M(c,.9),0,-.4,0,a);me(B(.07,1.5,.07),wood,0,-.9,.3,a);me(B(.6,.1,.1),iron,0,-1.6,.3,a);arms.push([a,k*2.1])});
+ const fire=grp(0,0,3,g2),flames=[];
+ for(let i=0;i<4;i++){const f=me(new THREE.ConeGeometry(.38-i*.05,1.2+i*.1,8),new THREE.MeshBasicMaterial({color:[0xff5a14,0xff8a1e,0xffb540,0xffe38a][i]}),(rnd()-.5)*.3,.65,(rnd()-.5)*.3,fire);flames.push(f)}
+ me(Cy(.1,.1,1.3,6),wood,0,.1,0,fire).rotation.z=1.4;me(Cy(.1,.1,1.3,6),wood,0,.1,0,fire).rotation.x=1.4;
+ /* 3 қабаттар */
+ const g3=G[3],sl3=[];
+ [0x8b5a3c,0x6f4b34,0xa8794b,0x4f5d5a,0xd6a75c].forEach((c,i)=>sl3.push(me(B(3.2,.5,2.2),M(c,.5,i===4?0x2a1c00:0),0,i*.7-1.4,0,g3)));
+ const ring=me(new THREE.TorusGeometry(2.8,.05,8,80),gold,0,0,0,g3);ring.rotation.x=Math.PI/2;
+ const sp3=pts(120,(a,i)=>{a[i]=(rnd()-.5)*9;a[i+1]=(rnd()-.5)*6;a[i+2]=(rnd()-.5)*9},.08,0xf2ce8c,.8);g3.add(sp3);
+ /* 4 таразы */
+ const g4=G[4];me(Cy(1.3,1.5,.35),iron,0,.17,0,g4);me(Cy(.12,.18,4.3),M(0x8a6a3c,.4),0,2.3,0,g4);me(Sp(.25),gold,0,4.45,0,g4);
+ const beam=me(B(5.2,.15,.15),gold,0,4.4,0,g4),pans=[-1,1].map(s=>{const p=grp(0,0,0,g4);me(Cy(.95,.8,.14,28),gold,0,0,0,p);me(Cy(.02,.02,1.5,6),iron,0,.75,0,p);return p});
+ for(let i=0;i<6;i++){const o=me(new THREE.DodecahedronGeometry(.28),rock,(rnd()-.5)*.8,.3,(rnd()-.5)*.8,pans[0]);o.rotation.set(rnd()*3,rnd()*3,0)}
+ me(Cy(.45,.45,.1,24),gold,0,.12,0,pans[1]).rotation.z=.2;
+ /* режимдер */
+ const C=[{bg:0x0b0f10,f:[6,38],c:[0,1.7,3.5],l:[0,1.3,-12],p:[0,2.2,-.5,2.4]},{bg:0x2b3042,f:[25,110],c:[7,3,11],l:[0,1.9,0],p:[6,5,5,1.4]},{bg:0x070a12,f:[18,70],c:[0,2.6,9],l:[0,1.2,0],p:[0,1.5,3.2,2.5]},{bg:0x0d1214,f:[10,40],c:[5.5,2.8,8],l:[0,.2,0],p:[3,3,4,2]},{bg:0x10171a,f:[12,50],c:[0,3.6,10],l:[0,3.2,0],p:[2,6,5,2]}];
+ let mode=0,tb=new THREE.Color(C[0].bg),cl=new THREE.Vector3(0,1.3,-12),tp=new THREE.Vector3(),tl=new THREE.Vector3(),mx=0,my=0,bump=0,shake=0,dark=0,flash=0,punch=0,ft=cl.clone();
+ setMode=k=>{mode=k;G.forEach((g,i)=>g.visible=i===k);const c=C[k];tb.set(c.bg);sc.fog.near=c.f[0];sc.fog.far=c.f[1];cv.style.opacity=.2;setTimeout(()=>cv.style.opacity=1,80)};
+ const pool=[],gm=new THREE.DodecahedronGeometry(.2),mg=M(0xffd36a,.3,0x7a5200),mr=M(0x2a2420,1,0x300a00);
+ for(let i=0;i<60;i++){const o=new THREE.Mesh(gm,mg);o.visible=false;o.userData={v:new THREE.Vector3(),l:0,s:1,g:9};sc.add(o);pool.push(o)}
+ const shock=new THREE.Mesh(new THREE.TorusGeometry(1,.05,8,72),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0,fog:false}));shock.rotation.x=Math.PI/2;sc.add(shock);let sk=0;
+ fx3=(t,p)=>{const o=t==='ok';if(o){bump=p;flash=p;punch=p;sk=p}else{shake=1.6;dark=1}
+  pool.forEach((m,i)=>{if(i>=(o?60*p:34))return;const u=m.userData;m.material=o?mg:mr;m.visible=true;u.l=2.2;u.s=.5+rnd()*1.2;
+   if(o){m.position.copy(ft);m.position.y+=.2;u.v.set((rnd()-.5)*9,4+rnd()*7,(rnd()-.5)*9);u.g=9}
+   else{m.position.set(ft.x+(rnd()-.5)*8,ft.y+6+rnd()*4,ft.z+(rnd()-.5)*4);u.v.set((rnd()-.5)*2,-2-rnd()*4,(rnd()-.5)*2);u.g=16}})};
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const rs=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
+ const clock=new THREE.Clock(),slow=matchMedia('(prefers-reduced-motion:reduce)').matches?.2:1;let t=0;setMode(0);cam.position.set(0,1.7,3.5);
+ (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05)*slow;t+=dt;const c=C[mode];
+  sc.background.lerp(tb,.05).multiplyScalar(1-dark*.06);sc.fog.color.copy(sc.background);
+  tp.set(c.c[0]+mx*2.2,c.c[1]-my*1.2,c.c[2]);if(mode===0&&bump>0)tp.z-=bump*.6;if(shake>0){tp.x+=(rnd()-.5)*shake*.5;tp.y+=(rnd()-.5)*shake*.4;shake=Math.max(0,shake-dt*2.5)}
+  bump=Math.max(0,bump-dt*1.6);dark=Math.max(0,dark-dt*.8);flash=Math.max(0,flash-dt*2.2);punch=Math.max(0,punch-dt*2.4);cam.position.lerp(tp,.06);tl.set(...c.l);ft.lerp(tl,.06);cam.lookAt(ft);if(shake>0)cam.rotateZ((rnd()-.5)*shake*.07);const fv=55+punch*16;if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
+  pl.position.set(c.p[0],c.p[1],c.p[2]);const dk=1-dark*.93;pl.intensity=(c.p[3]*(.9+Math.sin(t*13)*.08+Math.sin(t*5.3)*.1)+bump*4+flash*7)*dk;if(dark>0&&dark<.85&&Math.sin(t*70)>.2)pl.intensity*=.15;key.intensity=(.7+flash*1.6)*dk+.04;amb.intensity=(.55+flash*.7)*(1-dark*.78);
+  pool.forEach(m=>{if(!m.visible)return;const u=m.userData;u.l-=dt;if(u.l<=0){m.visible=false;return}u.v.y-=u.g*dt;m.position.addScaledVector(u.v,dt);m.rotation.x+=dt*5;m.rotation.y+=dt*4;m.scale.setScalar(u.s*Math.min(1,u.l*1.5))});
+  if(sk>0){sk=Math.max(0,sk-dt*1.1);shock.position.set(ft.x,.3,ft.z);shock.scale.setScalar(.5+(1-sk)*18);shock.material.opacity=sk*.9}else shock.material.opacity=0;
+  if(mode===0){mv.position.z=(t*3.2)%4;wh0.forEach(p=>p.rotation.x=-t*10);cart.position.y=.2+Math.sin(t*22)*.012;const a=dust.geometry.attributes.position;for(let i=0;i<a.count;i++){a.array[i*3+1]+=dt*.12;a.array[i*3+2]+=dt*3.2;if(a.array[i*3+2]>4){a.array[i*3+2]=-30;a.array[i*3+1]=rnd()*4}}a.needsUpdate=true}
+  else if(mode===1){sl.position.x=-((t*3.4)%1);po.position.x=-((t*3.4)%10);wh1.forEach(p=>p.rotation.z=-t*6.8);lo.position.y=Math.sin(t*20)*.01;const a=smoke.geometry.attributes.position;for(let i=0;i<45;i++){const age=(t*.45+i/45)%1;a.array[i*3]=1.8-age*5+Math.sin(i*3)*.3;a.array[i*3+1]=3.8+age*4.5;a.array[i*3+2]=Math.cos(i*2)*.4}a.needsUpdate=true;smoke.material.size=.6+Math.sin(t)*.05+.5}
+  else if(mode===2){arms.forEach(([a,ph])=>a.rotation.x=-1.1+Math.sin(t*3.2+ph)*.9);flames.forEach((f,i)=>{f.scale.set(1+Math.sin(t*9+i)*.15,1+Math.sin(t*13+i*2)*.25,1+Math.sin(t*8+i)*.15)});stars.rotation.y=t*.01}
+  else if(mode===3){sl3.forEach((s,i)=>{s.rotation.y=t*.4+i*.7;s.position.x=Math.sin(t*.7+i)*.35;s.position.y=i*.7-1.4+Math.sin(t*1.2+i)*.08});ring.rotation.z=t*.3;sp3.rotation.y=t*.08}
+  else{const a=Math.sin(t*.9)*.2-.05;beam.rotation.z=a;pans[0].position.set(-2.6*Math.cos(a),4.4-2.6*Math.sin(a)*-1-1.6,0);pans[1].position.set(2.6*Math.cos(a),4.4+2.6*Math.sin(a)*-1-1.6,0)}
+  R.render(sc,cam)})();
+}
+try{init3D()}catch(e){console.warn('3D жоқ',e)}
+/* ---------- эффекттер: 2D бөлшектер + дыбыс ---------- */
+const fxc=$('fx'),X=fxc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,R2=(a,b)=>a+Math.random()*(b-a),COL=['#f2ce8c','#d6a75c','#fff2c9','#79e0c3','#ff9e7a','#9bd0ff'];
+let PA=[],RG=[],TX=[],run=0,lt=0,AC=null,MUTE=false;
+function fsz(){const d=Math.min(devicePixelRatio||1,2);fxc.width=innerWidth*d;fxc.height=innerHeight*d;X.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fsz);fsz();
+function kick(){if(!run){run=1;lt=performance.now();requestAnimationFrame(step)}}
+function fx2(ok,pw,x,y,txt){const q=pw*(RM?.25:1);
+ if(ok){
+  for(let i=0;i<150*q;i++){const a=R2(0,6.28),v=R2(150,850);PA.push({k:0,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-350,g:900,d:.985,l:R2(1.6,3),m:3,w:R2(6,12),h:R2(4,8),r:R2(0,6),vr:R2(-9,9),c:COL[i%6]})}
+  for(let i=0;i<90*q;i++){const a=R2(0,6.28),v=R2(200,1100);PA.push({k:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:350,d:.955,l:R2(.6,1.3),m:1.3,c:i%3?'#ffd98a':'#ffffff'})}
+  RG.push({x,y,r:0,v:1500,l:.7,m:.7,c:'255,226,140'},{x,y,r:0,v:900,l:.9,m:.9,c:'255,255,255'});
+  TX.push({x,y:y-10,v:-110,l:1.4,m:1.4,s:txt,c:'#fff3c4'});
+  if(pw>.7&&!RM)for(let f=0;f<4;f++)setTimeout(()=>{const fx_=R2(.15,.85)*innerWidth,fy=R2(.12,.45)*innerHeight,c=COL[f];for(let i=0;i<46;i++){const a=i/46*6.28,v=R2(260,340);PA.push({k:1,x:fx_,y:fy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:260,d:.965,l:1.2,m:1.2,c})}RG.push({x:fx_,y:fy,r:0,v:500,l:.35,m:.35,c:'255,214,138'});kick()},250+f*260)
+ }else{
+  for(let i=0;i<110*(RM?.3:1);i++){const a=R2(-3.1,-.05),v=R2(120,650);PA.push({k:2,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:1500,d:.99,l:R2(1,2),m:2,w:R2(6,17),r:R2(0,6),vr:R2(-10,10),c:['#3a2f27','#5a4636','#7a2a1e','#c9482c','#22201d'][i%5]})}
+  for(let i=0;i<14;i++)PA.push({k:3,x:x+R2(-60,60),y:y+R2(-20,20),vx:R2(-60,60),vy:R2(-90,-20),g:-20,d:.97,l:R2(1,1.7),m:1.7});
+  RG.push({x,y,r:0,v:1100,l:.5,m:.5,c:'255,80,50'})
+ }
+ kick()}
+function step(n){const dt=Math.min((n-lt)/1000,.05);lt=n;X.clearRect(0,0,innerWidth,innerHeight);
+ RG=RG.filter(r=>{r.l-=dt;if(r.l<=0)return false;r.r+=r.v*dt;r.v*=.94;X.globalCompositeOperation='lighter';X.globalAlpha=1;X.strokeStyle='rgba('+r.c+','+r.l/r.m+')';X.lineWidth=2+9*r.l/r.m;X.beginPath();X.arc(r.x,r.y,r.r,0,6.283);X.stroke();return true});
+ PA=PA.filter(p=>{p.l-=dt;if(p.l<=0)return false;const dr=Math.pow(p.d,dt*60);p.vx*=dr;p.vy=p.vy*dr+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;X.globalAlpha=Math.min(1,p.l/p.m*2.2);
+  if(p.k===1){X.globalCompositeOperation='lighter';X.strokeStyle=p.c;X.lineWidth=2.2;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);X.stroke()}
+  else{X.globalCompositeOperation='source-over';
+   if(p.k===3){X.globalAlpha*=.45;X.fillStyle='#4a423c';X.beginPath();X.arc(p.x,p.y,16+(1-p.l/p.m)*70,0,6.283);X.fill()}
+   else{p.r+=p.vr*dt;X.save();X.translate(p.x,p.y);X.rotate(p.r);X.fillStyle=p.c;
+    if(p.k===2){X.beginPath();X.moveTo(-p.w/2,p.w/2);X.lineTo(p.w/2,p.w/3);X.lineTo(0,-p.w/2);X.fill()}
+    else{X.scale(1,Math.abs(Math.cos(p.r*1.7))+.15);X.fillRect(-p.w/2,-p.h/2,p.w,p.h)}X.restore()}}
+  return p.y<innerHeight+80});
+ X.globalCompositeOperation='source-over';
+ TX=TX.filter(t=>{t.l-=dt;if(t.l<=0)return false;t.y+=t.v*dt;t.v*=.97;X.globalAlpha=Math.min(1,t.l/t.m*2.5);X.font='700 '+(40+(1-t.l/t.m)*14)+'px Oswald,Impact,sans-serif';X.textAlign='center';X.fillStyle=t.c;X.shadowColor='#d6a75c';X.shadowBlur=18;X.fillText(t.s,t.x,t.y);X.shadowBlur=0;return true});
+ X.globalAlpha=1;
+ if(PA.length||RG.length||TX.length)requestAnimationFrame(step);else{run=0;X.clearRect(0,0,innerWidth,innerHeight)}}
+function tone(f,t,d,ty,v,f2){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.05)}
+function noise(d,fq,v){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=fq;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}
+function sound(ok,pw){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ if(ok){[523,659,784,1047,1319].slice(0,pw>.7?5:3).forEach((f,i)=>{tone(f,i*.075,.6,'triangle',.22);tone(f*2,i*.075,.4,'sine',.06)});if(pw>.7)for(let i=0;i<7;i++)tone(R2(1800,3400),.35+i*.05,.18,'sine',.05)}
+ else{tone(110,0,.7,'sawtooth',.2,38);tone(70,0,.9,'sine',.45,30);noise(.9,500,.5);tone(180,.25,.5,'square',.07,60)}}catch(e){}}
+const OKW=['ТАМАША!','ЖАРАЙСЫҢ!','ӘДЕМІ!','КЕРЕМЕТ!','ЕРЛІК!'],NOW=['ШАХТА ҚҰЛАДЫ!','ШАМ СӨНДІ!','ҚАТЕ!'];
+function boom(pw,x,y,pts){const ok=pw>0;S.stk=pw===1?S.stk+1:ok?S.stk:0;
+ const w=!ok?NOW[Math.floor(Math.random()*3)]:pw<1?'ЖАҚЫН!':S.stk>=3?'СЕРИЯ ×'+S.stk+'!':OKW[Math.floor(Math.random()*5)];
+ const b=$('big'),v=$('vg');b.className='';v.className='';void b.offsetWidth;b.textContent=w;b.className=ok?'ok':'no';v.style.setProperty('--x',x+'px');v.style.setProperty('--y',y+'px');v.className=ok?'ok':'no';
+ fx3(ok?'ok':'bad',pw||1);fx2(ok,pw,x,y,'+'+pts);sound(ok,pw);if(navigator.vibrate)navigator.vibrate(ok?25:[70,40,90]);
+ if(!ok){const p=$('panel');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+ $('stk').textContent=S.stk>=2?'Серия ×'+S.stk:'';
+ $('pts').animate([{transform:'scale(1.7)',color:'#fff3c4'},{transform:'scale(1)'}],{duration:600,easing:'cubic-bezier(.2,1.6,.4,1)'})}
+/* ---------- ойын ---------- */
+const D=[
+{t:'Құрылыс алаңы',l:'Бірінші қабат',s:'Алаң қайнап жатыр: кетпен тарсылы, тас қашаған соққы, шаң мен тер иісі. Сен осы дүрбелеңнің дәл ортасындасың.',h:'Оқиға өтетін ортаны таны',b:'Шығармада жұмысшылардың темір жол құрылысындағы тіршілігі, жер қазу мен тас қашау жұмыстары суреттеледі. Автор еңбек адамдарының күнделікті өміріне назар аударады.',q:'Көз алдыңдағы жұмысшылар нақты қандай істің басында жүр?',o:['Темір жол құрылысы, жер қазу және тас қашау','Кеме жасау мен балық аулау','Егін ору мен мал бағу'],e:'Шығармадағы жұмысшылар темір жол құрылысында жер қазып, тас қашап еңбек етеді.'},
+{t:'Жұмысшылар әлемі',l:'Екінші қабат',s:'Түн түсті. От жарығында жұмысшылар өткен өмірін еске алып отыр. Бірақ осы әңгімелердің біреуіне өтірік қосылып кетті — сен оны ашуың керек.',h:'Кейіпкерлер мен олардың әңгімесі',b:'Жұмысшылардың өзара әңгімесі арқылы олардың өткен өмірі, тұрмысы және еңбек жағдайы ашылады. Әр әңгіменің артында жеке адам тағдыры бар.',q:'Үш тұжырымның бірі — өтірік. Қайсысы?',o:['Әзімхан теңіз портында қызмет еткен','Әзімхан Нілді зауытындағы шахтада істеген','Жұмысшылар әңгіме үстінде өткен өмірін еске алады'],e:'Әзімхан теңіз портында емес, Нілді зауытындағы шахтада істеген. Қалған екі тұжырым шығарма желісіне сәйкес.'},
+{t:'Автор',l:'Үшінші қабат',s:'Архив шаңы көтерілді. Қолжазбаның мұқабасында бір есім жазулы тұр…',h:'Шығарманың авторын тап',b:'«Жер қазғандар» — Сәкен Сейфуллиннің шығармасы. Ол еңбек адамдарының тағдырын, ауыр жұмыс жағдайын және адамдық қадір-қасиет мәселесін көрсетеді.',q:'Қолжазбаның мұқабасындағы есім кімдікі?',o:['Сәкен Сейфуллин','Абай Құнанбайұлы','Мұхтар Әуезов'],e:'«Жер қазғандар» шығармасының авторы — Сәкен Сейфуллин.'},
+{t:'Шахтаға түсу',l:'Төртінші қабат',s:'Шахта аузы. Шам әлсіреп тұр. Қараңғыда біреу жер астындағы күндерін баяу еске алады…',h:'Қараңғылықтағы еңбек',b:'Әзімханның әңгімесі жер астындағы ауыр жұмысты, қолайсыз жағдайды және жұмысшылардың басынан өткен қиындықтарды танытады. Бұл эпизод шығармадағы әлеуметтік мәселені тереңдетеді.',q:'Әзімхан шахтадағы күндерін еске алғанда, автор оқырманға нені сездіреді?',o:['Жұмысшылардың ауыр жағдайы мен әлеуметтік теңсіздік','Саяхаттың қызығы','Табиғатты қорғау мәселесі'],e:'Әңгіме еңбек жағдайы мен жұмысшылардың әлеуметтік тұрмысын көрсетуге бағытталған.'},
+{t:'Әңгіме',l:'Бесінші қабат',s:'Жұмыстан кейін жұмысшылар бір-біріне қарап отырады. Тыныштықты біреу бұзады…',h:'Жұмысшылар не туралы сөйлеседі?',b:'Әр әңгіменің артында жеке адамның тағдыры тұр. Автор жұмысшыларды өзара сөйлестіру арқылы олардың өмірін көрсетеді.',q:'Әңгіме үстінде жұмысшылар не істейді?',o:['Өткен өмірлерін еске алады','Жаңа қалаға көшу жоспарын құрады','Ән жарысына дайындалады'],e:'Жұмысшылар әңгіме үстінде өткен өмірлерін еске алады.'},
+{t:'Композиция',l:'Алтыншы қабат',s:'Оқиғалар тізбегі шашырап кетті. Қабаттарды қалпына келтір — әр оқиға келесісіне жол ашады.',h:'Композициялық құрылымды жина',b:'Оқиғаларды логикалық ретпен орналастыр. Жолды ↑ және ↓ батырмаларымен жылжыт. Әр дұрыс орын — 2 ұпай.',sort:1},
+{t:'Оқиға желісі',l:'Жетінші қабат',s:'Оқиға тізбегінде бір буын жетіспейді. Оны тапсаң, жол ашылады.',h:'Не болғаннан кейін не болады?',b:'Композицияда Әзімхан шахтадағы жұмысы мен көрген қиындықтарын баяндайды. Содан кейін оқиғалар арқылы басты мәселе айқындалады.',q:'Әзімхан қиындықтарын баяндағаннан кейін шығармада не айқындалады?',o:['Еңбек пен әлеуметтік әділет мәселесі','Теңіз саяхатының қызығы','Саудагердің байлығы'],e:'Оқиғалар арқылы еңбек пен әлеуметтік әділет мәселесі айқындалады.'},
+{t:'Өтірікті тап',l:'Сегізінші қабат',s:'Шахтадағы шам қайта жылтырады. Үш тұжырым айтылды — бірі өтірік.',h:'Тақырыпқа сәйкес келмейтінді тап',b:'Шығарма еңбек адамдарының тұрмысын, ауыр еңбекті, адамдық қатынастар мен әлеуметтік әділет мәселесін бейнелейді.',q:'Үш тұжырымның бірі — өтірік. Қайсысы?',o:['Шығарма тек табиғат сұлулығын суреттейді','Шығарма еңбек адамдарының тұрмысын көрсетеді','Шығармада әлеуметтік әділет мәселесі көтеріледі'],e:'Шығарма табиғат сұлулығын емес, еңбек адамдарының өмірі мен әділет мәселесін көрсетеді.'},
+{t:'Дұрыс жұп',l:'Тоғызыншы қабат',s:'Жұмысшылар белгілерді араластырып жіберді. Қай жұп дұрыс?',h:'Орын мен оқиғаны сәйкестендір',b:'Шығармада құрылыс алаңы мен шахта көрінеді: бірінде жер қазу мен тас қашау, екіншісінде Әзімханның естелігі.',q:'Қай жұп шығарма желісіне дұрыс сәйкес келеді?',o:['Нілді зауытының шахтасы — Әзімханның естелігі','Теңіз порты — Әзімханның қызметі','Вокзал кассасы — жұмысшылардың еңбегі'],e:'Әзімханның естелігі Нілді зауытындағы шахтамен байланысты.'},
+{t:'Автордың ойы',l:'Оныншы қабат',s:'Соңғы қабат — әділет таразысы. Бір табақта жұмысшылардың ауыр еңбегі, екіншісінде олардың қадірі мен тағдыры.',h:'Шығарманың негізгі идеясын анықта',b:'Шығарма еңбек адамдарының тұрмысын, ауыр еңбекті, адамдық қатынастар мен әлеуметтік әділет мәселесін бейнелейді.',q:'Автор таразыға еңбек адамдарының тағдырын салады. Бұл оқырманды неге шақырады?',o:['Жұмысшылардың ауыр өмірі мен әділет туралы ойлануға','Тек табиғат көрінісіне таңдана беруге','Байлық жинаудың жолын үйренуге'],e:'Шығарма оқырман назарын еңбек адамдарының өмірі мен әлеуметтік жағдайына аударады.'}
+];
+const C=['Оқиға өтетін орта мен темір жол құрылысындағы жұмысшылар таныстырылады.','Жұмысшылардың тұрмысы мен өзара қарым-қатынасы ашылады.','Жұмысшылар әңгіме үстінде өткен өмірлерін еске алады.','Әзімхан шахтадағы жұмысы мен көрген қиындықтарын баяндайды.','Оқиғалар арқылы еңбек пен әлеуметтік әділет мәселесі айқындалады.'];
+const MODES=[1,2,3,0,2,3,1,0,2,4];let S;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2000)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);if(id==='home'){setMode(0);bestLine()}if(id==='about')setMode(3);if(id==='end')setMode(4)}
+const getBest=()=>{try{return+localStorage.getItem('zq_best')||0}catch(e){return 0}};
+function bestLine(){const b=getBest();$('best').textContent=b?'Үздік нәтижең: '+b+' / 100':''}
+function start(){S={i:0,score:0,stk:0,done:false,hint:false,res:[],opts:[],order:[]};show('game');render()}
+function render(){
+ const s=D[S.i];S.done=false;S.hint=false;setMode(MODES[S.i]);
+ $('step').textContent=(S.i+1)+' / '+D.length;$('pb').style.width=(S.i/D.length*100)+'%';$('pts').textContent=S.score+' ұпай';
+ $('stk').textContent=S.stk>=2?'Серия ×'+S.stk:'';let h='<small>'+s.l+' · '+s.t+'</small><h2>'+s.h+'</h2><p class="hook">'+s.s+'</p><p>'+s.b+'</p>';
+ if(s.sort){do{S.order=shuffle([0,1,2,3,4])}while(S.order.every((v,k)=>v===k));
+  h+='<div class="q">Оқиғаларды ретімен орналастыр:</div><div class="seq" id="seq"></div><div class="acts"><button class="btn" data-a="check" id="chk">Ретті тексеру</button></div>'}
+ else{S.opts=shuffle(s.o.map((t,k)=>({t,ok:k===0})));
+  h+='<div class="q">'+s.q+'</div><div class="ans">'+S.opts.map((o,k)=>'<button class="a" data-a="ans" data-k="'+k+'">'+(k+1)+'. '+o.t+'</button>').join('')+'</div><div class="acts"><button class="btn gh" data-a="hint" id="hb">Кеңес (−3 ұпай)</button></div>'}
+ h+='<div id="fb"></div><div class="acts"><button class="btn" data-a="next" id="nx" hidden>'+(S.i<D.length-1?'Келесі кезең':'Нәтижені көру')+'</button></div>';
+ $('panel').innerHTML=h;if(s.sort)drawSeq();
+}
+function drawSeq(){$('seq').innerHTML=S.order.map((x,p)=>'<div class="sr"><span>'+(p+1)+'. '+C[x]+'</span><button class="mv" data-a="mv" data-p="'+p+'" data-d="-1" aria-label="Жоғары" '+(p===0||S.done?'disabled':'')+'>↑</button><button class="mv" data-a="mv" data-p="'+p+'" data-d="1" aria-label="Төмен" '+(p===4||S.done?'disabled':'')+'>↓</button></div>').join('')}
+function fin(ok,pts,msg,el,pw){S.done=true;S.score+=pts;S.res.push({t:D[S.i].t,ok,pts});$('pts').textContent=S.score+' ұпай';$('fb').className='fb '+(ok?'ok':'no');$('fb').innerHTML=msg;$('nx').hidden=false;$('nx').focus({preventScroll:true});const r=el.getBoundingClientRect();boom(pw,r.left+r.width/2,r.top+r.height/2,pts)}
+function ans(k){if(S.done)return;const ok=S.opts[k].ok,pts=ok?(S.hint?7:10):0;
+ document.querySelectorAll('.a').forEach((b,j)=>{b.disabled=true;if(S.opts[j].ok)b.classList.add('good');else if(j===k)b.classList.add('bad')});$('hb').disabled=true;
+ const bt=document.querySelectorAll('.a')[k];bt.classList.add('hit');fin(ok,pts,(ok?'✓ Дұрыс! +'+pts+' ұпай. ':'✕ Дұрыс емес. ')+D[S.i].e,bt,ok?1:0)}
+function hint(){if(S.done||S.hint)return;const bs=document.querySelectorAll('.a'),bad=[...bs].map((b,k)=>k).filter(k=>!S.opts[k].ok);const b=bs[bad[Math.floor(Math.random()*bad.length)]];b.classList.add('gone');b.disabled=true;S.hint=true;$('hb').disabled=true;toast('Бір қате жауап өшірілді')}
+function move(p,d){if(S.done)return;const q=p+d;if(q<0||q>4)return;[S.order[p],S.order[q]]=[S.order[q],S.order[p]];drawSeq();const nb=document.querySelector('.mv[data-p="'+q+'"][data-d="'+d+'"]');if(nb&&!nb.disabled)nb.focus()}
+function check(){if(S.done)return;const n=S.order.filter((v,k)=>v===k).length,ok=n===5;$('chk').disabled=true;
+ fin(ok,n*2,(ok?'✓ Өте жақсы! Барлық оқиға дұрыс орында. ':'Дұрыс орнында: '+n+' / 5. ')+'+'+n*2+' ұпай.'+(ok?'':'<br>Дұрыс рет:<ol>'+C.map(x=>'<li>'+x+'</li>').join('')+'</ol>'),$('chk'),n===5?1:n>=3?.5:0);
+ drawSeq();document.querySelectorAll('.sr').forEach((r,k)=>{r.style.animationDelay=k*.14+'s';r.classList.add(S.order[k]===k?'good':'bad')})}
+function next(){if(!S.done)return;if(S.i<D.length-1){S.i++;render();scrollTo(0,0)}else finish()}
+function finish(){const v=S.score;$('sc').textContent=v+'/100';
+ $('et').textContent=v>=80?'Зерттеуші деңгейі: жоғары!':v>=40?'Жақсы жұмыс!':'Экспедиция аяқталды';
+ $('ex').textContent=v>=80?'Сен шығармадағы негізгі тақырыптар мен оқиға желісін жақсы түсіндің. Толық мәтінді оқып, кейіпкерлер талдауын тереңдете аласың.':'Сен шығарманың негізгі мәселелерімен таныстың. Мәтінді қайта оқып, кейіпкерлер мен оқиғалардың байланысын бекіт.';
+ $('rev').innerHTML=S.res.map(r=>'<div class="rv '+(r.ok?'good':'bad')+'"><span>'+r.t+'</span><b>'+(r.ok?'✓ ':'✕ ')+r.pts+' ұпай</b></div>').join('');
+ const o=getBest();if(v>o){try{localStorage.setItem('zq_best',v)}catch(e){}if(o)toast('Жаңа рекорд!')}show('end')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){g.dataset.go==='start'?start():show(g.dataset.go);return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='ans')ans(+b.dataset.k);else if(a==='hint')hint();else if(a==='mv')move(+b.dataset.p,+b.dataset.d);else if(a==='check')check();else if(a==='next')next();else if(a==='snd'){MUTE=!MUTE;b.textContent='Дыбыс: '+(MUTE?'өшірулі':'қосулы')}});
+document.addEventListener('keydown',e=>{if(!$('game').classList.contains('on')||!S||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(['1','2','3'].includes(e.key)&&!D[S.i].sort){const k=+e.key-1,bs=document.querySelectorAll('.a');if(bs[k]&&!bs[k].disabled)ans(k)}
+ else if(e.key==='Enter'&&S.done&&document.activeElement!==$('nx'))next()});
+bestLine();
+</script>
+</body></html>
